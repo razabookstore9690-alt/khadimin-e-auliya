@@ -1,0 +1,2878 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Echo Studio &amp; Raza AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07070d;
+      --card: #0e101a;
+      --card-inner: #121729;
+      --border: #252c48;
+      --cyan: #38bdf8;
+      --purple: #8b5cf6;
+      --gold: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: pan-y;
+    }
+
+    body {
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(48px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 490px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, var(--cyan), #c084fc, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-status {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .pill-status.gemini-live {
+      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.22);
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    .icon-btn {
+      min-height: 32px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #14192e;
+      border: 1px solid #334168;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.06);
+    }
+
+    .pedal-panel {
+      border: 1.5px solid rgba(139, 92, 246, 0.62);
+      box-shadow: 0 0 26px rgba(139, 92, 246, 0.15), inset 0 0 28px rgba(56, 189, 248, 0.04);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+    }
+
+    /* Controls */
+    button, select, input, textarea {
+      font-family: inherit;
+      color: var(--text);
+      background: #14192d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    button {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 10px;
+      min-height: 44px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      min-height: 42px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-color: #334155;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .btn-cyan {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-cyan.active {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-purple {
+      border-color: var(--purple);
+      box-shadow: inset 0 0 12px rgba(139, 92, 246, 0.22);
+    }
+
+    .btn-purple.active {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: #c084fc;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+    }
+
+    /* Level Meter */
+    .meter-wrap {
+      margin-top: 10px;
+      height: 8px;
+      background: #161c30;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      transition: width 0.05s linear;
+    }
+
+    /* Device Box */
+    .device-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--card-inner);
+      border: 1px solid #222945;
+      border-radius: 12px;
+    }
+
+    .device-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-mini {
+      min-height: 42px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      border-color: #334168;
+    }
+
+    .filter-bar {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: var(--card-inner);
+      border: 1px solid #222945;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+    }
+
+    .filter-bar input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* Rotary Knobs (Strictly pointer-captured on .knob-dial so page scroll never moves knobs) */
+    .knobs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 10px;
+      margin-top: 16px;
+      padding: 4px 0;
+    }
+
+    .knob-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .knob-dial {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2c3656, #0b0e18 72%);
+      border: 2px solid #34426b;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.14);
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .knob-dial.dragging {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+      cursor: grabbing;
+    }
+
+    .knob-pointer {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      width: 3.5px;
+      height: 23px;
+      margin-left: -1.75px;
+      background: var(--cyan);
+      border-radius: 3px;
+      transform-origin: 50% 29px;
+      box-shadow: 0 0 8px var(--cyan);
+      pointer-events: none;
+    }
+
+    .knob-title {
+      margin-top: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .knob-val {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .pedal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .pedal-actions button {
+      border-radius: 999px;
+      font-size: 0.8rem;
+      padding: 10px 6px;
+    }
+
+    .btn-echo.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+    }
+
+    /* Kalam Reading Pad */
+    .pad-toggle-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 13px;
+      background: var(--card-inner);
+      border: 1px solid #2b3559;
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+
+    .kalam-body {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kalam-body.open {
+      display: flex;
+    }
+
+    .kalam-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kalam-toolbar button {
+      flex: 1;
+      min-width: 72px;
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      border-radius: 9px;
+    }
+
+    .kalam-textarea {
+      width: 100%;
+      min-height: 115px;
+      max-height: 230px;
+      padding: 11px;
+      line-height: 1.65;
+      font-size: 16px;
+      resize: vertical;
+      background: #090b13;
+      border: 1px solid #2b3559;
+      border-radius: 12px;
+      color: #f8fafc;
+    }
+
+    /* Recorder & Upload */
+    .rec-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .rec-buttons {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .upload-label {
+      margin-top: 10px;
+      display: block;
+      text-align: center;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1.5px dashed #3b4978;
+      background: #111525;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    /* RAZA AI GEMINI-STYLE STUDIO ASSISTANT & AUTO-MASTER */
+    .raza-card {
+      margin-top: 14px;
+      background: linear-gradient(150deg, #12162b, #1d1439);
+      border: 1.5px solid var(--purple);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: 0 0 26px rgba(139, 92, 246, 0.24);
+    }
+
+    .raza-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .raza-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--cyan), #c084fc, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .raza-pill {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .raza-desc {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.42;
+    }
+
+    .btn-raza-magic {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #d97706);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      box-shadow: 0 6px 22px rgba(124, 58, 237, 0.45);
+    }
+
+    .raza-sliders {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .slider-box {
+      background: rgba(9, 11, 20, 0.74);
+      border: 1px solid #2f2857;
+      border-radius: 11px;
+      padding: 8px 9px;
+    }
+
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+
+    .slider-box span.val {
+      color: var(--gold);
+    }
+
+    .slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple);
+      cursor: pointer;
+    }
+
+    .slider-box select {
+      min-height: 32px;
+      padding: 4px 6px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    /* Gemini-Style Assistant Thread & Quick Chips */
+    .ai-assistant-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 13px;
+      background: rgba(8, 10, 19, 0.85);
+      border: 1px solid #2e2956;
+    }
+
+    .ai-assistant-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #e9d5ff;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      min-height: 30px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      background: #171c34;
+      border: 1px solid #353f6e;
+      color: #bae6fd;
+    }
+
+    .ai-messages {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+      margin-bottom: 8px;
+    }
+
+    .ai-msg {
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      line-height: 1.46;
+      word-break: break-word;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+      max-width: 88%;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+
+    .ai-msg.assistant {
+      align-self: stretch;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      color: #e2e8f0;
+    }
+
+    .ai-msg.assistant .msg-title {
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      background: #0b0e19;
+      border: 1px solid #373169;
+      border-radius: 10px;
+    }
+
+    .ai-input-row button {
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      border-color: var(--purple);
+      background: rgba(139, 92, 246, 0.24);
+      white-space: nowrap;
+    }
+
+    .raza-report {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      font-size: 0.76rem;
+      line-height: 1.48;
+      display: none;
+    }
+
+    .raza-report.visible {
+      display: block;
+    }
+
+    .raza-report strong {
+      color: #fde68a;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Waveform Editor */
+    .editor-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #090b14;
+      border: 1px solid #232b47;
+      border-radius: 14px;
+      display: none;
+    }
+
+    .editor-box.visible {
+      display: block;
+    }
+
+    .editor-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .editor-meta span:first-child {
+      color: var(--text);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wave-container {
+      position: relative;
+      width: 100%;
+      height: 98px;
+      background: #101526;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid #273257;
+      touch-action: none;
+    }
+
+    canvas#waveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .trim-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    .trim-start { color: #34d399; }
+    .trim-end { color: #fb923c; }
+
+    .edit-tools {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .edit-tools button {
+      min-height: 38px;
+      padding: 7px 4px;
+      font-size: 0.75rem;
+      border-radius: 9px;
+    }
+
+    .play-export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-play-master {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .btn-download-wav {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #bae6fd;
+    }
+
+    .hint {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin: 8px 0 0;
+      line-height: 1.4;
+    }
+
+    /* Optional Gemini API Key Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid #353f6e;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+    }
+
+    .drawer-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .drawer-card p {
+      margin: 0 0 10px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .drawer-card input[type="password"] {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      background: #090c16;
+    }
+
+    .drawer-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .drawer-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div>
+        <h1>Online Echo Studio &amp; Raza AI</h1>
+        <p class="subtitle" id="statusText">Plug in headphones, then start the microphone.</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill-status" id="aiModeBadge">LOCAL AI</span>
+        <button class="icon-btn" id="openKeyModalBtn" type="button">AI Key</button>
+      </div>
+    </header>
+
+    <!-- 1. Live Microphone & Echo Pedal Panel -->
+    <section class="panel pedal-panel" aria-label="Echo Pedal Controls">
+      <div class="grid-2">
+        <button id="micBtn" class="btn-cyan" type="button">Start microphone</button>
+        <button id="hpBtn" class="btn-purple" type="button">Headphones: off</button>
+      </div>
+
+      <div class="meter-wrap" aria-hidden="true">
+        <div id="meterBar" class="meter-bar"></div>
+      </div>
+
+      <!-- Machine / External Audio Input Selector -->
+      <div class="device-box">
+        <label class="field-label" for="micDeviceSelect">Machine / Mic Input Source (USB Mixer / Audio Interface)</label>
+        <div class="device-row">
+          <select id="micDeviceSelect">
+            <option value="">Default Microphone / Audio Interface</option>
+          </select>
+          <button id="scanDevicesBtn" class="btn-mini" type="button">Scan</button>
+        </div>
+      </div>
+
+      <!-- Preset & Delay Mode -->
+      <div class="grid-2" style="margin-top: 10px;">
+        <div>
+          <label class="field-label" for="presetSelect">Preset (DD-2 to DD-8 &amp; Naat)</label>
+          <select id="presetSelect">
+            <optgroup label="Naat &amp; Kalam Studio">
+              <option value="idn_studio">IDN Studio Durood</option>
+              <option value="kalam_heart">Heart Touching Kalam</option>
+              <option value="mehfil">Mehfil / Stage Echo</option>
+              <option value="deep_hall">Deep Naat Hall</option>
+            </optgroup>
+            <optgroup label="Classic Delay Series">
+              <option value="digital" selected>Digital Echo</option>
+              <option value="dd2">DD-2 Style (Warm 200ms)</option>
+              <option value="dd3">DD-3 Style (Classic 360ms)</option>
+              <option value="dd3t">DD-3T Style (Tap 450ms)</option>
+              <option value="dd4">DD-4 Style (Long 750ms)</option>
+              <option value="dd5">DD-5 Style (Reverse Echo)</option>
+              <option value="dd6">DD-6 Style (Stereo Wide)</option>
+              <option value="dd7">DD-7 Style (Modulate)</option>
+              <option value="dd8">DD-8 Style (Multi-Tap Hall)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="modeSelect">Delay Mode</label>
+          <select id="modeSelect">
+            <option value="digital" selected>Digital</option>
+            <option value="analog">Analog</option>
+            <option value="tape">Warm Tape</option>
+            <option value="reverse">Reverse</option>
+            <option value="modulate">Modulate</option>
+            <option value="pingpong">Stereo Wide (Ping-Pong)</option>
+            <option value="multitap">Multi-Tap</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Anti-Hiss Filter -->
+      <div class="filter-bar">
+        <label for="noiseFilterCheck" style="cursor:pointer;">Anti-Hiss &amp; Feedback Filter (95Hz–6.8kHz)</label>
+        <input type="checkbox" id="noiseFilterCheck" checked />
+      </div>
+
+      <!-- 8 Rotary Knobs -->
+      <div class="knobs-grid" id="knobsGrid"></div>
+
+      <!-- Pedal Footer Actions -->
+      <div class="pedal-actions">
+        <button id="echoToggleBtn" class="btn-echo active" type="button">Echo on</button>
+        <button id="tapTempoBtn" type="button">Tap tempo</button>
+        <button id="resetBtn" type="button">Reset knobs</button>
+      </div>
+    </section>
+
+    <!-- 2. Kalam Reading Pad -->
+    <section class="panel" aria-label="Kalam Reading Pad">
+      <button id="togglePadBtn" class="pad-toggle-btn" type="button" aria-expanded="false">
+        <span>📖 Kalam / Naat Reading Pad (Recite Lyrics)</span>
+        <span id="padArrow">▼</span>
+      </button>
+      <div class="kalam-body" id="kalamBody">
+        <div class="kalam-toolbar">
+          <button id="sampleKalamBtn" type="button">Sample Durood</button>
+          <button id="autoScrollBtn" type="button">Auto-Scroll: Off</button>
+          <button id="fontDownBtn" type="button">A-</button>
+          <button id="fontUpBtn" type="button">A+</button>
+        </div>
+        <textarea
+          id="kalamTextarea"
+          class="kalam-textarea"
+          placeholder="Yahan apni Naat, Kalam ya Durood Sharif paste karein aur mic par parhte waqt aasani se dekhein..."
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- 3. Recorder, Raza AI Studio & Waveform Editor -->
+    <section class="panel" aria-label="Recorder and Raza AI Studio">
+      <div class="section-head">
+        <h2>Recorder &amp; Raza AI Studio</h2>
+        <span class="rec-timer" id="recTimer">00:00</span>
+      </div>
+
+      <div class="rec-buttons">
+        <button id="recStartBtn" class="btn-cyan" type="button">Start recording</button>
+        <button id="recPauseBtn" type="button" disabled>Pause</button>
+        <button id="recStopBtn" type="button" disabled>Stop</button>
+      </div>
+
+      <label class="upload-label" for="audioFileInput">
+        + Upload Naat / Kalam recording (MP3, WAV, M4A, OGG)
+      </label>
+      <input type="file" id="audioFileInput" accept="audio/*" style="display:none" />
+
+      <!-- RAZA AI CARD -->
+      <div class="raza-card">
+        <div class="raza-header">
+          <span class="raza-title">✨ Raza AI Studio</span>
+          <span class="raza-pill">GEMINI-STYLE + DSP</span>
+        </div>
+        <p class="raza-desc">
+          Recording ya audio file dein — <b>Raza AI</b> audio analyze karega, silence trim karega, vocal EQ + echo/reverb lagayega, aur peeche <b>Ruhani Pad + Daf/Zikr</b> mix karke master WAV taiyar karega.
+        </p>
+
+        <button id="razaAiBtn" class="btn-raza-magic" type="button">
+          ✨ Raza AI: Auto-Edit &amp; Studio Naat Banao
+        </button>
+
+        <div class="raza-sliders">
+          <div class="slider-box">
+            <label for="bgPadSlider">
+              <span>Ruhani Pad</span>
+              <span class="val" id="bgPadVal">35%</span>
+            </label>
+            <input type="range" id="bgPadSlider" min="0" max="100" value="35" />
+          </div>
+          <div class="slider-box">
+            <label for="bgBeatSlider">
+              <span>Daf / Zikr</span>
+              <span class="val" id="bgBeatVal">25%</span>
+            </label>
+            <input type="range" id="bgBeatSlider" min="0" max="100" value="25" />
+          </div>
+          <div class="slider-box">
+            <label for="bgEchoSlider">
+              <span>Echo / Reverb</span>
+              <span class="val" id="bgEchoVal">65%</span>
+            </label>
+            <input type="range" id="bgEchoSlider" min="0" max="100" value="65" />
+          </div>
+          <div class="slider-box">
+            <label for="scaleSelect">
+              <span>Musical Scale</span>
+              <span class="val">Key</span>
+            </label>
+            <select id="scaleSelect">
+              <option value="auto" selected>Auto-Detect</option>
+              <option value="Dm">D Minor (Ruhani)</option>
+              <option value="Em">E Minor (Mehfil)</option>
+              <option value="F#m">F# Minor (Sufi)</option>
+              <option value="Gm">G Minor (Deep)</option>
+              <option value="Am">A Minor (Classic)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Gemini-Style Conversational Studio Assistant -->
+        <div class="ai-assistant-box">
+          <div class="ai-assistant-top">
+            <span>💬 Raza AI Studio Assistant</span>
+            <button class="icon-btn" id="clearChatBtn" type="button">Clear</button>
+          </div>
+
+          <div class="chips-row">
+            <button class="chip-btn" type="button" data-prompt="Naat ke mutabik echo aur reverb set karo">Naat Echo Set</button>
+            <button class="chip-btn" type="button" data-prompt="Ruhani pad aur daf/zikr kaisa rakhoon?">Pad &amp; Daf Guide</button>
+            <button class="chip-btn" type="button" data-prompt="Silence trim aur vocal clarity ke liye kya badla?">Vocal &amp; Trim Info</button>
+            <button class="chip-btn" type="button" data-prompt="DD-3 aur DD-7 mein kya farq hai?">DD-3 vs DD-7</button>
+          </div>
+
+          <div class="ai-messages" id="aiMessages">
+            <div class="ai-msg assistant">
+              <span class="msg-title">Raza AI</span>
+              Assalamu Alaikum! Main aapka studio assistant hoon. Aap mujhse Naat/Kalam echo settings, Ruhani Pad &amp; Daf/Zikr balance, silence trimming, ya DD-2 se DD-8 presets ke baare mein pooch sakte hain ya seedha command de sakte hain.
+            </div>
+          </div>
+
+          <div class="ai-input-row">
+            <input
+              type="text"
+              id="aiPromptInput"
+              placeholder="Ask Raza AI or give a studio command..."
+            />
+            <button id="aiAskBtn" type="button">Send</button>
+          </div>
+        </div>
+
+        <div class="raza-report" id="razaReport" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- INTERACTIVE WAVEFORM EDITOR & EXPORT -->
+      <div class="editor-box" id="editorBox">
+        <div class="editor-meta">
+          <span id="clipName">Naat_Take_01.wav</span>
+          <span id="clipDuration">00:00.0</span>
+        </div>
+
+        <div class="wave-container" id="waveContainer">
+          <canvas id="waveCanvas"></canvas>
+        </div>
+
+        <div class="trim-info">
+          <span class="trim-start">Start: <strong id="selStartText">0.00s</strong></span>
+          <span class="trim-end">End: <strong id="selEndText">0.00s</strong></span>
+        </div>
+
+        <div class="edit-tools">
+          <button id="trimBtn" type="button">Trim (Keep)</button>
+          <button id="cutBtn" type="button">Cut (Remove)</button>
+          <button id="normBtn" type="button">Normalize Vol</button>
+          <button id="fadeInBtn" type="button">Fade In</button>
+          <button id="fadeOutBtn" type="button">Fade Out</button>
+          <button id="undoBtn" type="button" disabled>Undo</button>
+        </div>
+
+        <div class="play-export-row">
+          <button id="playEditedBtn" class="btn-play-master" type="button">▶ Play Master</button>
+          <button id="downloadWavBtn" class="btn-download-wav" type="button">⬇ Download WAV</button>
+        </div>
+
+        <p class="hint">
+          <b>Green (Start)</b> aur <b>Orange (End)</b> handles drag karke select karein. <b>Play Master</b> aur <b>Download WAV</b> mein Raza AI ka mix kiya hua Pad, Daf/Zikr, Echo aur Reverb save hota hai.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Optional Gemini API Key Drawer (Never hardcoded, fallback to instant local AI) -->
+  <div class="drawer-backdrop" id="keyModalBackdrop" aria-hidden="true">
+    <div class="drawer-card" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+      <h3 id="keyModalTitle">Optional Gemini API Connection</h3>
+      <p>
+        Raza AI by default <b>Offline Local Studio AI</b> ke saath bina kisi network error ke kaam karta hai. Agar aap apni Gemini API key jodna chahein to yahan daal sakte hain (kisi server par nahi bheji jaati).
+      </p>
+      <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API key (optional)..." autocomplete="off" />
+      <label class="drawer-check">
+        <input type="checkbox" id="persistKeyCheck" />
+        <span>Save key in this browser session only</span>
+      </label>
+      <div class="drawer-btns">
+        <button type="button" id="clearKeyBtn" class="btn-mini">Use Local AI</button>
+        <button type="button" id="cancelKeyBtn" class="btn-mini">Close</button>
+        <button type="button" id="saveKeyBtn" class="btn-cyan btn-mini">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE, PRESETS & KNOB DEFINITIONS
+      // =========================================================================
+      const knobConfigs = [
+        { id: 'delay', label: 'Delay time', min: 40, max: 1200, val: 265, unit: ' ms', step: 1 },
+        { id: 'feedback', label: 'Feedback', min: 0, max: 78, val: 30, unit: '%', step: 1 },
+        { id: 'repeats', label: 'Repeats', min: 1, max: 10, val: 5, unit: '', step: 1 },
+        { id: 'effectLevel', label: 'Effect level', min: 0, max: 120, val: 72, unit: '%', step: 1 },
+        { id: 'mix', label: 'Wet/dry mix', min: 0, max: 100, val: 45, unit: '%', step: 1 },
+        { id: 'width', label: 'Stereo width', min: 0, max: 100, val: 88, unit: '%', step: 1 },
+        { id: 'reverb', label: 'Reverb', min: 0, max: 100, val: 65, unit: '%', step: 1 },
+        { id: 'volume', label: 'Volume', min: 0, max: 130, val: 105, unit: '%', step: 1 }
+      ];
+
+      const presets = {
+        idn_studio: { mode: 'pingpong', delay: 268, feedback: 28, repeats: 5, effectLevel: 76, mix: 46, width: 95, reverb: 72, volume: 108 },
+        kalam_heart: { mode: 'tape', delay: 245, feedback: 26, repeats: 4, effectLevel: 70, mix: 44, width: 90, reverb: 68, volume: 105 },
+        mehfil: { mode: 'digital', delay: 185, feedback: 32, repeats: 4, effectLevel: 65, mix: 40, width: 75, reverb: 46, volume: 102 },
+        deep_hall: { mode: 'multitap', delay: 390, feedback: 42, repeats: 7, effectLevel: 82, mix: 54, width: 100, reverb: 84, volume: 106 },
+        digital: { mode: 'digital', delay: 320, feedback: 36, repeats: 6, effectLevel: 70, mix: 45, width: 85, reverb: 50, volume: 100 },
+        dd2: { mode: 'analog', delay: 200, feedback: 34, repeats: 4, effectLevel: 68, mix: 42, width: 70, reverb: 38, volume: 102 },
+        dd3: { mode: 'digital', delay: 360, feedback: 38, repeats: 5, effectLevel: 72, mix: 45, width: 80, reverb: 42, volume: 102 },
+        dd3t: { mode: 'digital', delay: 450, feedback: 36, repeats: 5, effectLevel: 74, mix: 46, width: 82, reverb: 45, volume: 102 },
+        dd4: { mode: 'digital', delay: 750, feedback: 40, repeats: 6, effectLevel: 75, mix: 48, width: 85, reverb: 52, volume: 104 },
+        dd5: { mode: 'reverse', delay: 520, feedback: 30, repeats: 4, effectLevel: 74, mix: 46, width: 92, reverb: 60, volume: 104 },
+        dd6: { mode: 'pingpong', delay: 340, feedback: 38, repeats: 6, effectLevel: 78, mix: 50, width: 100, reverb: 62, volume: 105 },
+        dd7: { mode: 'modulate', delay: 420, feedback: 40, repeats: 6, effectLevel: 76, mix: 48, width: 94, reverb: 66, volume: 105 },
+        dd8: { mode: 'multitap', delay: 480, feedback: 44, repeats: 7, effectLevel: 82, mix: 52, width: 98, reverb: 76, volume: 106 }
+      };
+
+      const state = {
+        micActive: false,
+        headphonesOn: false,
+        echoOn: true,
+        noiseFilter: true,
+        mode: 'digital',
+        bgPadLevel: 0.35,
+        bgBeatLevel: 0.25,
+        bgEchoLevel: 0.65,
+        scale: 'auto',
+        lastAnalysis: null,
+        geminiApiKey: '',
+        params: {}
+      };
+
+      knobConfigs.forEach(k => { state.params[k.id] = k.val; });
+
+      const statusText = document.getElementById('statusText');
+      function setStatus(msg, isError = false) {
+        statusText.textContent = msg;
+        statusText.style.color = isError ? '#fca5a5' : '#94a3b8';
+      }
+
+      // =========================================================================
+      // 2. ROTARY KNOBS (STRICT TOUCH-ACTION & POINTER CAPTURE ON DIAL ONLY)
+      // =========================================================================
+      const knobsGrid = document.getElementById('knobsGrid');
+      const knobEls = {};
+
+      function valueToAngle(cfg, val) {
+        const ratio = (val - cfg.min) / (cfg.max - cfg.min);
+        return -135 + ratio * 270;
+      }
+
+      function updateKnobUI(id) {
+        const cfg = knobConfigs.find(k => k.id === id);
+        const el = knobEls[id];
+        if (!cfg || !el) return;
+        const val = state.params[id];
+        el.pointer.style.transform = `rotate(${valueToAngle(cfg, val)}deg)`;
+        el.valText.textContent = `${Math.round(val)}${cfg.unit}`;
+      }
+
+      knobConfigs.forEach(cfg => {
+        const item = document.createElement('div');
+        item.className = 'knob-item';
+
+        const dial = document.createElement('div');
+        dial.className = 'knob-dial';
+        dial.setAttribute('role', 'slider');
+        dial.setAttribute('aria-label', cfg.label);
+
+        const pointer = document.createElement('div');
+        pointer.className = 'knob-pointer';
+        dial.appendChild(pointer);
+
+        const title = document.createElement('div');
+        title.className = 'knob-title';
+        title.textContent = cfg.label;
+
+        const valText = document.createElement('div');
+        valText.className = 'knob-val';
+        valText.textContent = `${cfg.val}${cfg.unit}`;
+
+        item.append(dial, title, valText);
+        knobsGrid.appendChild(item);
+        knobEls[cfg.id] = { dial, pointer, valText };
+        updateKnobUI(cfg.id);
+
+        let dragging = false;
+        let startY = 0;
+        let startVal = cfg.val;
+
+        dial.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          dragging = true;
+          startY = e.clientY;
+          startVal = state.params[cfg.id];
+          dial.classList.add('dragging');
+          dial.setPointerCapture(e.pointerId);
+        });
+
+        dial.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          e.stopPropagation();
+          e.preventDefault();
+          const dy = startY - e.clientY;
+          const range = cfg.max - cfg.min;
+          let next = startVal + (dy / 160) * range;
+          next = Math.max(cfg.min, Math.min(cfg.max, Math.round(next / cfg.step) * cfg.step));
+          state.params[cfg.id] = next;
+          updateKnobUI(cfg.id);
+          applyLiveAudioParams();
+        });
+
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          dial.classList.remove('dragging');
+          if (dial.hasPointerCapture(e.pointerId)) {
+            dial.releasePointerCapture(e.pointerId);
+          }
+        };
+
+        dial.addEventListener('pointerup', endDrag);
+        dial.addEventListener('pointercancel', endDrag);
+      });
+
+      function applyPresetById(presetId) {
+        const p = presets[presetId];
+        if (!p) return;
+        document.getElementById('presetSelect').value = presetId;
+        state.mode = p.mode;
+        document.getElementById('modeSelect').value = p.mode;
+        Object.keys(p).forEach(k => {
+          if (k !== 'mode' && state.params[k] !== undefined) {
+            state.params[k] = p[k];
+            updateKnobUI(k);
+          }
+        });
+        applyLiveAudioParams();
+      }
+
+      document.getElementById('presetSelect').addEventListener('change', (e) => {
+        applyPresetById(e.target.value);
+      });
+
+      document.getElementById('modeSelect').addEventListener('change', (e) => {
+        state.mode = e.target.value;
+        applyLiveAudioParams();
+      });
+
+      document.getElementById('noiseFilterCheck').addEventListener('change', (e) => {
+        state.noiseFilter = e.target.checked;
+        applyLiveAudioParams();
+      });
+
+      document.getElementById('echoToggleBtn').addEventListener('click', (e) => {
+        state.echoOn = !state.echoOn;
+        e.currentTarget.textContent = state.echoOn ? 'Echo on' : 'Echo off';
+        e.currentTarget.classList.toggle('active', state.echoOn);
+        applyLiveAudioParams();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        knobConfigs.forEach(k => {
+          state.params[k.id] = k.val;
+          updateKnobUI(k.id);
+        });
+        applyLiveAudioParams();
+      });
+
+      let tapTimes = [];
+      document.getElementById('tapTempoBtn').addEventListener('click', () => {
+        const now = performance.now();
+        if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) {
+          tapTimes = [];
+        }
+        tapTimes.push(now);
+        if (tapTimes.length > 4) tapTimes.shift();
+        if (tapTimes.length >= 2) {
+          const avg = Math.round((tapTimes[tapTimes.length - 1] - tapTimes[0]) / (tapTimes.length - 1));
+          state.params.delay = Math.max(40, Math.min(1200, avg));
+          updateKnobUI('delay');
+          applyLiveAudioParams();
+        }
+      });
+
+      // =========================================================================
+      // 3. KALAM READING PAD
+      // =========================================================================
+      const togglePadBtn = document.getElementById('togglePadBtn');
+      const kalamBody = document.getElementById('kalamBody');
+      const padArrow = document.getElementById('padArrow');
+      const kalamTextarea = document.getElementById('kalamTextarea');
+      let kalamFontPx = 16;
+      let autoScrollTimer = null;
+
+      togglePadBtn.addEventListener('click', () => {
+        const isOpen = kalamBody.classList.toggle('open');
+        togglePadBtn.setAttribute('aria-expanded', String(isOpen));
+        padArrow.textContent = isOpen ? '▲' : '▼';
+      });
+
+      document.getElementById('sampleKalamBtn').addEventListener('click', () => {
+        kalamTextarea.value =
+          "صَلَّی اللّٰہُ عَلٰی حَبِیْبِہٖ سَیِّدِنَا مُحَمَّدٍ وَّعَلٰی اٰلِہٖ وَاَصْحَابِہٖ وَبَارَکْ وَسَلَّم\n\n" +
+          "Mustafa Jaan-e-Rehmat Pe Lakhon Salaam,\n" +
+          "Sham'a-e-Bazm-e-Hidayat Pe Lakhon Salaam.\n\n" +
+          "Mehr-e-Charkh-e-Nabuwwat Pe Roshan Durood,\n" +
+          "Gul-e-Bagh-e-Risalat Pe Lakhon Salaam.\n\n" +
+          "SubhanAllah, Alhamdulillah, La ilaha illallah, Muhammadur Rasulullah ﷺ";
+      });
+
+      document.getElementById('fontUpBtn').addEventListener('click', () => {
+        kalamFontPx = Math.min(28, kalamFontPx + 2);
+        kalamTextarea.style.fontSize = `${kalamFontPx}px`;
+      });
+
+      document.getElementById('fontDownBtn').addEventListener('click', () => {
+        kalamFontPx = Math.max(13, kalamFontPx - 2);
+        kalamTextarea.style.fontSize = `${kalamFontPx}px`;
+      });
+
+      document.getElementById('autoScrollBtn').addEventListener('click', (e) => {
+        if (autoScrollTimer) {
+          clearInterval(autoScrollTimer);
+          autoScrollTimer = null;
+          e.currentTarget.textContent = 'Auto-Scroll: Off';
+        } else {
+          e.currentTarget.textContent = 'Auto-Scroll: On';
+          autoScrollTimer = setInterval(() => {
+            if (kalamTextarea.scrollTop + kalamTextarea.clientHeight < kalamTextarea.scrollHeight) {
+              kalamTextarea.scrollTop += 1;
+            }
+          }, 55);
+        }
+      });
+
+      // =========================================================================
+      // 4. AUDIO DEVICES & LIVE WEB AUDIO ENGINE
+      // =========================================================================
+      const micDeviceSelect = document.getElementById('micDeviceSelect');
+      async function refreshAudioDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const current = micDeviceSelect.value;
+          micDeviceSelect.innerHTML = '<option value="">Default Microphone / Audio Interface</option>';
+          let idx = 1;
+          devices.forEach(dev => {
+            if (dev.kind === 'audioinput') {
+              const opt = document.createElement('option');
+              opt.value = dev.deviceId;
+              opt.textContent = dev.label || `Audio Input / Machine ${idx++}`;
+              micDeviceSelect.appendChild(opt);
+            }
+          });
+          if (current) micDeviceSelect.value = current;
+        } catch (_) {
+          // Safe fallback when device labels are restricted
+        }
+      }
+
+      document.getElementById('scanDevicesBtn').addEventListener('click', async () => {
+        await refreshAudioDevices();
+        setStatus('Audio input devices scanned.');
+      });
+
+      let audioCtx = null;
+      let micStream = null;
+      let liveNodes = null;
+      let meterRaf = null;
+      let recordDest = null;
+
+      function buildImpulseResponse(ctx, duration = 2.4, decay = 2.4) {
+        const rate = ctx.sampleRate;
+        const length = Math.max(1, Math.floor(rate * duration));
+        const buffer = ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buffer.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            const env = Math.pow(1 - t, decay) * (1 - Math.exp(-i / (rate * 0.015)));
+            data[i] = (Math.random() * 2 - 1) * env * 0.42;
+          }
+        }
+        return buffer;
+      }
+
+      function createEffectChain(ctx, sourceNode, destNode, customOptions = null) {
+        const opts = customOptions || {
+          echoOn: state.echoOn,
+          noiseFilter: state.noiseFilter,
+          mode: state.mode,
+          delayMs: state.params.delay,
+          feedback: state.params.feedback / 100,
+          repeats: state.params.repeats,
+          effectLevel: state.params.effectLevel / 100,
+          mix: state.params.mix / 100,
+          width: state.params.width / 100,
+          reverb: state.params.reverb / 100,
+          volume: state.params.volume / 100,
+          studioEq: false
+        };
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = opts.noiseFilter ? 95 : 25;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = opts.noiseFilter ? 6800 : 18500;
+
+        const warmthEq = ctx.createBiquadFilter();
+        warmthEq.type = 'peaking';
+        warmthEq.frequency.value = 220;
+        warmthEq.Q.value = 1.1;
+        warmthEq.gain.value = opts.studioEq ? 3.2 : 0;
+
+        const presenceEq = ctx.createBiquadFilter();
+        presenceEq.type = 'peaking';
+        presenceEq.frequency.value = 3200;
+        presenceEq.Q.value = 1.4;
+        presenceEq.gain.value = opts.studioEq ? 3.8 : 0;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -18;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.16;
+
+        sourceNode.connect(hp);
+        hp.connect(lp);
+        lp.connect(warmthEq);
+        warmthEq.connect(presenceEq);
+        presenceEq.connect(comp);
+
+        const dryGain = ctx.createGain();
+        const wetGain = ctx.createGain();
+        const revGain = ctx.createGain();
+        const masterGain = ctx.createGain();
+
+        const angle = opts.mix * (Math.PI / 2);
+        dryGain.gain.value = opts.echoOn ? Math.cos(angle) : 1.0;
+        wetGain.gain.value = opts.echoOn ? Math.sin(angle) * opts.effectLevel : 0.0;
+        revGain.gain.value = opts.echoOn ? opts.reverb * 0.95 : 0.0;
+        masterGain.gain.value = opts.volume;
+
+        const baseDelaySec = Math.max(0.03, opts.delayMs / 1000);
+        const delayL = ctx.createDelay(2.5);
+        const delayR = ctx.createDelay(2.5);
+
+        const isPingPong = opts.mode === 'pingpong' || opts.mode === 'multitap';
+        delayL.delayTime.value = baseDelaySec;
+        delayR.delayTime.value = isPingPong ? baseDelaySec * 0.75 : baseDelaySec * (1 + 0.02 * opts.width);
+
+        const repFactor = Math.min(1.12, 0.65 + (opts.repeats / 10) * 0.45);
+        const fbAmt = Math.min(0.84, opts.feedback * repFactor);
+
+        const fbL = ctx.createGain();
+        const fbR = ctx.createGain();
+        fbL.gain.value = fbAmt;
+        fbR.gain.value = fbAmt;
+
+        const toneFilter = ctx.createBiquadFilter();
+        toneFilter.type = 'lowpass';
+        toneFilter.frequency.value =
+          (opts.mode === 'analog' || opts.mode === 'tape') ? 2600 : 6200;
+
+        if (opts.mode === 'modulate' || opts.mode === 'tape') {
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.value = opts.mode === 'tape' ? 0.75 : 2.1;
+          lfoGain.gain.value = opts.mode === 'tape' ? 0.0018 : 0.0032;
+          lfo.connect(lfoGain);
+          lfoGain.connect(delayL.delayTime);
+          lfoGain.connect(delayR.delayTime);
+          lfo.start();
+        }
+
+        comp.connect(toneFilter);
+        toneFilter.connect(delayL);
+        if (isPingPong) {
+          delayL.connect(fbL);
+          fbL.connect(delayR);
+          delayR.connect(fbR);
+          fbR.connect(delayL);
+        } else {
+          toneFilter.connect(delayR);
+          delayL.connect(fbL);
+          fbL.connect(delayL);
+          delayR.connect(fbR);
+          fbR.connect(delayR);
+        }
+
+        const panL = ctx.createStereoPanner();
+        const panR = ctx.createStereoPanner();
+        panL.pan.value = -opts.width;
+        panR.pan.value = opts.width;
+
+        delayL.connect(panL);
+        delayR.connect(panR);
+        panL.connect(wetGain);
+        panR.connect(wetGain);
+
+        const convolver = ctx.createConvolver();
+        convolver.buffer = buildImpulseResponse(ctx, 2.3, 2.35);
+
+        comp.connect(convolver);
+        wetGain.connect(convolver);
+        convolver.connect(revGain);
+
+        comp.connect(dryGain);
+        dryGain.connect(masterGain);
+        wetGain.connect(masterGain);
+        revGain.connect(masterGain);
+        masterGain.connect(destNode);
+
+        return { hp, lp, dryGain, wetGain, revGain, masterGain, delayL, delayR, fbL, fbR, toneFilter, panL, panR };
+      }
+
+      function applyLiveAudioParams() {
+        if (!audioCtx || !liveNodes) return;
+        try {
+          const now = audioCtx.currentTime;
+          const set = (param, val) => param.setTargetAtTime(val, now, 0.025);
+
+          set(liveNodes.hp.frequency, state.noiseFilter ? 95 : 25);
+          set(liveNodes.lp.frequency, state.noiseFilter ? 6800 : 18500);
+
+          const angle = (state.params.mix / 100) * (Math.PI / 2);
+          set(liveNodes.dryGain.gain, state.echoOn ? Math.cos(angle) : 1);
+          set(liveNodes.wetGain.gain, state.echoOn ? Math.sin(angle) * (state.params.effectLevel / 100) : 0);
+          set(liveNodes.revGain.gain, state.echoOn ? (state.params.reverb / 100) * 0.95 : 0);
+          set(liveNodes.masterGain.gain, state.params.volume / 100);
+
+          const baseDelay = Math.max(0.03, state.params.delay / 1000);
+          const isPingPong = state.mode === 'pingpong' || state.mode === 'multitap';
+          set(liveNodes.delayL.delayTime, baseDelay);
+          set(liveNodes.delayR.delayTime, isPingPong ? baseDelay * 0.75 : baseDelay * 1.02);
+
+          const repFactor = Math.min(1.12, 0.65 + (state.params.repeats / 10) * 0.45);
+          const fbAmt = Math.min(0.84, (state.params.feedback / 100) * repFactor);
+          set(liveNodes.fbL.gain, fbAmt);
+          set(liveNodes.fbR.gain, fbAmt);
+          set(liveNodes.toneFilter.frequency, (state.mode === 'analog' || state.mode === 'tape') ? 2600 : 6200);
+
+          const w = state.params.width / 100;
+          set(liveNodes.panL.pan, -w);
+          set(liveNodes.panR.pan, w);
+
+          if (liveNodes.hpOut) {
+            set(liveNodes.hpOut.gain, state.headphonesOn ? 1.0 : 0.0);
+          }
+        } catch (_) {}
+      }
+
+      const micBtn = document.getElementById('micBtn');
+      const hpBtn = document.getElementById('hpBtn');
+
+      micBtn.addEventListener('click', async () => {
+        if (state.micActive) {
+          try {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+            if (micStream) {
+              micStream.getTracks().forEach(t => t.stop());
+              micStream = null;
+            }
+            if (meterRaf) {
+              cancelAnimationFrame(meterRaf);
+              meterRaf = null;
+            }
+            document.getElementById('meterBar').style.width = '0%';
+            if (audioCtx) {
+              await audioCtx.close();
+              audioCtx = null;
+              liveNodes = null;
+              recordDest = null;
+            }
+          } catch (_) {}
+          state.micActive = false;
+          micBtn.textContent = 'Start microphone';
+          micBtn.classList.remove('active');
+          setStatus('Microphone stopped.');
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus('Open this app over HTTPS in Chrome or Safari to use microphone.', true);
+          return;
+        }
+
+        micBtn.disabled = true;
+        try {
+          if (navigator.audioSession) {
+            navigator.audioSession.type = 'play-and-record';
+          }
+          const constraints = {
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          };
+          if (micDeviceSelect.value) {
+            constraints.audio.deviceId = { exact: micDeviceSelect.value };
+          }
+
+          micStream = await navigator.mediaDevices.getUserMedia(constraints);
+          await refreshAudioDevices();
+
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtx({ latencyHint: 'interactive' });
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+
+          const src = audioCtx.createMediaStreamSource(micStream);
+          const effectBus = audioCtx.createGain();
+          liveNodes = createEffectChain(audioCtx, src, effectBus);
+
+          const hpOut = audioCtx.createGain();
+          hpOut.gain.value = state.headphonesOn ? 1.0 : 0.0;
+          liveNodes.hpOut = hpOut;
+
+          recordDest = audioCtx.createMediaStreamDestination();
+          effectBus.connect(hpOut);
+          hpOut.connect(audioCtx.destination);
+          effectBus.connect(recordDest);
+
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          src.connect(analyser);
+          const timeData = new Uint8Array(analyser.fftSize);
+
+          const updateMeter = () => {
+            if (!state.micActive || !audioCtx) return;
+            analyser.getByteTimeDomainData(timeData);
+            let peak = 0;
+            for (let i = 0; i < timeData.length; i++) {
+              const v = Math.abs(timeData[i] - 128);
+              if (v > peak) peak = v;
+            }
+            const pct = Math.min(100, Math.round((peak / 128) * 145));
+            document.getElementById('meterBar').style.width = `${pct}%`;
+            meterRaf = requestAnimationFrame(updateMeter);
+          };
+
+          state.micActive = true;
+          micBtn.textContent = 'Stop microphone';
+          micBtn.classList.add('active');
+          setStatus('Microphone live! Turn Headphones on to hear echo.');
+          updateMeter();
+        } catch (err) {
+          if (micStream) {
+            micStream.getTracks().forEach(t => t.stop());
+            micStream = null;
+          }
+          setStatus(`Microphone error: ${err && err.message ? err.message : 'Permission denied'}`, true);
+        } finally {
+          micBtn.disabled = false;
+        }
+      });
+
+      hpBtn.addEventListener('click', () => {
+        state.headphonesOn = !state.headphonesOn;
+        hpBtn.textContent = state.headphonesOn ? 'Headphones: on' : 'Headphones: off';
+        hpBtn.classList.toggle('active', state.headphonesOn);
+        applyLiveAudioParams();
+      });
+
+      // =========================================================================
+      // 5. BUFFER MANAGEMENT, RECORDER & FILE UPLOAD
+      // =========================================================================
+      let rawAudioBuffer = null;
+      let currentAudioBuffer = null;
+      let undoStack = [];
+      let clipTitle = 'Naat_Take_01.wav';
+      let selStartRatio = 0;
+      let selEndRatio = 1;
+
+      function cloneAudioBuffer(buf) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const tempCtx = new AudioCtx();
+        const copy = tempCtx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+          copy.getChannelData(ch).set(buf.getChannelData(ch));
+        }
+        tempCtx.close().catch(() => {});
+        return copy;
+      }
+
+      function pushUndo() {
+        if (!currentAudioBuffer) return;
+        try {
+          undoStack.push(cloneAudioBuffer(currentAudioBuffer));
+          if (undoStack.length > 8) undoStack.shift();
+          document.getElementById('undoBtn').disabled = false;
+        } catch (_) {}
+      }
+
+      function loadBufferIntoEditor(buffer, name, isNewSource = false) {
+        stopMasterPlayback();
+        if (isNewSource) {
+          rawAudioBuffer = cloneAudioBuffer(buffer);
+          state.lastAnalysis = analyzeVocalBuffer(rawAudioBuffer);
+          undoStack = [];
+          document.getElementById('undoBtn').disabled = true;
+        }
+        currentAudioBuffer = buffer;
+        if (name) clipTitle = name;
+        selStartRatio = 0;
+        selEndRatio = 1;
+
+        document.getElementById('editorBox').classList.add('visible');
+        document.getElementById('clipName').textContent = clipTitle;
+        updateTrimLabels();
+        drawWaveform();
+      }
+
+      const recStartBtn = document.getElementById('recStartBtn');
+      const recPauseBtn = document.getElementById('recPauseBtn');
+      const recStopBtn = document.getElementById('recStopBtn');
+      const recTimer = document.getElementById('recTimer');
+      let mediaRecorder = null;
+      let recChunks = [];
+      let recSeconds = 0;
+      let recInterval = null;
+
+      function formatClock(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(Math.floor(sec % 60)).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      recStartBtn.addEventListener('click', () => {
+        if (!state.micActive || !recordDest) {
+          setStatus('Pehle Start microphone dabayein, phir recording shuru karein.', true);
+          return;
+        }
+        if (typeof MediaRecorder === 'undefined') {
+          setStatus('Recording is not supported in this browser.', true);
+          return;
+        }
+
+        try {
+          recChunks = [];
+          recSeconds = 0;
+          recTimer.textContent = '00:00';
+          mediaRecorder = new MediaRecorder(recordDest.stream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) recChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            clearInterval(recInterval);
+            recStartBtn.disabled = false;
+            recPauseBtn.disabled = true;
+            recStopBtn.disabled = true;
+            recPauseBtn.textContent = 'Pause';
+
+            try {
+              const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+              const arrayBuf = await blob.arrayBuffer();
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              const decodeCtx = new AudioCtx();
+              const decoded = await decodeCtx.decodeAudioData(arrayBuf);
+              await decodeCtx.close();
+              loadBufferIntoEditor(decoded, `Naat_Rec_${new Date().toTimeString().slice(0, 5).replace(':', '')}.wav`, true);
+              setStatus('Recording ready! Ab Raza AI dabayein ya waveform edit karein.');
+            } catch (err) {
+              setStatus(`Recording decode error: ${err && err.message ? err.message : 'Unable to decode'}`, true);
+            }
+          };
+
+          mediaRecorder.start(250);
+          recStartBtn.disabled = true;
+          recPauseBtn.disabled = false;
+          recStopBtn.disabled = false;
+          setStatus('Recording live Naat / Kalam...');
+
+          recInterval = setInterval(() => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+              recSeconds++;
+              recTimer.textContent = formatClock(recSeconds);
+            }
+          }, 1000);
+        } catch (err) {
+          setStatus(`Recorder error: ${err && err.message ? err.message : 'Failed to start'}`, true);
+        }
+      });
+
+      recPauseBtn.addEventListener('click', () => {
+        if (!mediaRecorder) return;
+        try {
+          if (mediaRecorder.state === 'recording') {
+            mediaRecorder.pause();
+            recPauseBtn.textContent = 'Resume';
+            setStatus('Recording paused.');
+          } else if (mediaRecorder.state === 'paused') {
+            mediaRecorder.resume();
+            recPauseBtn.textContent = 'Pause';
+            setStatus('Recording resumed.');
+          }
+        } catch (_) {}
+      });
+
+      recStopBtn.addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try { mediaRecorder.stop(); } catch (_) {}
+        }
+      });
+
+      document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        setStatus(`Loading "${file.name}"...`);
+        try {
+          const arrayBuf = await file.arrayBuffer();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const decodeCtx = new AudioCtx();
+          const decoded = await decodeCtx.decodeAudioData(arrayBuf);
+          await decodeCtx.close();
+          const baseName = file.name.replace(/\.[^.]+$/, '') + '.wav';
+          loadBufferIntoEditor(decoded, baseName, true);
+          setStatus(`Loaded "${file.name}". Click Raza AI: Auto-Edit & Studio Naat Banao!`);
+        } catch (err) {
+          setStatus(`File upload error: ${err && err.message ? err.message : 'Unsupported audio'}`, true);
+        }
+        e.target.value = '';
+      });
+
+      // =========================================================================
+      // 6. RAZA AI OFFLINE DSP MIXING ENGINE (PAD + DAF/ZIKR + ECHO + REVERB)
+      // =========================================================================
+      const bgPadSlider = document.getElementById('bgPadSlider');
+      const bgBeatSlider = document.getElementById('bgBeatSlider');
+      const bgEchoSlider = document.getElementById('bgEchoSlider');
+      const scaleSelect = document.getElementById('scaleSelect');
+
+      function setPadPercent(pct) {
+        const v = Math.max(0, Math.min(100, Math.round(pct)));
+        bgPadSlider.value = String(v);
+        state.bgPadLevel = v / 100;
+        document.getElementById('bgPadVal').textContent = `${v}%`;
+      }
+
+      function setBeatPercent(pct) {
+        const v = Math.max(0, Math.min(100, Math.round(pct)));
+        bgBeatSlider.value = String(v);
+        state.bgBeatLevel = v / 100;
+        document.getElementById('bgBeatVal').textContent = `${v}%`;
+      }
+
+      function setEchoPercent(pct) {
+        const v = Math.max(0, Math.min(100, Math.round(pct)));
+        bgEchoSlider.value = String(v);
+        state.bgEchoLevel = v / 100;
+        document.getElementById('bgEchoVal').textContent = `${v}%`;
+      }
+
+      bgPadSlider.addEventListener('input', (e) => setPadPercent(Number(e.target.value)));
+      bgBeatSlider.addEventListener('input', (e) => setBeatPercent(Number(e.target.value)));
+      bgEchoSlider.addEventListener('input', (e) => setEchoPercent(Number(e.target.value)));
+
+      scaleSelect.addEventListener('change', (e) => {
+        state.scale = e.target.value;
+      });
+
+      const scaleChords = {
+        Dm: { name: 'D Minor', notes: [146.83, 220.00, 293.66, 349.23, 440.00] },
+        Em: { name: 'E Minor', notes: [164.81, 246.94, 329.63, 392.00, 493.88] },
+        'F#m': { name: 'F# Minor', notes: [185.00, 277.18, 369.99, 440.00, 554.37] },
+        Gm: { name: 'G Minor', notes: [196.00, 293.66, 392.00, 466.16, 587.33] },
+        Am: { name: 'A Minor', notes: [220.00, 329.63, 440.00, 523.25, 659.25] }
+      };
+
+      function analyzeVocalBuffer(buf) {
+        const sr = buf.sampleRate;
+        const ch0 = buf.getChannelData(0);
+        const len = ch0.length;
+
+        let sumSq = 0;
+        let peak = 0;
+        for (let i = 0; i < len; i++) {
+          const v = Math.abs(ch0[i]);
+          if (v > peak) peak = v;
+          sumSq += ch0[i] * ch0[i];
+        }
+        const rms = Math.sqrt(sumSq / Math.max(1, len));
+        const crestDb = 20 * Math.log10((peak + 1e-6) / (rms + 1e-6));
+
+        const threshold = Math.max(0.012, peak * 0.045);
+        let startIdx = 0;
+        let endIdx = len - 1;
+        while (startIdx < len && Math.abs(ch0[startIdx]) < threshold) startIdx++;
+        while (endIdx > startIdx && Math.abs(ch0[endIdx]) < threshold) endIdx--;
+
+        startIdx = Math.max(0, startIdx - Math.floor(sr * 0.15));
+        endIdx = Math.min(len - 1, endIdx + Math.floor(sr * 0.25));
+        if (endIdx - startIdx < sr * 0.5) {
+          startIdx = 0;
+          endIdx = len - 1;
+        }
+
+        const hop = Math.max(1, Math.floor(sr * 0.05));
+        const env = [];
+        for (let i = startIdx; i < endIdx; i += hop) {
+          let e = 0;
+          const endW = Math.min(endIdx, i + hop);
+          for (let j = i; j < endW; j++) e += Math.abs(ch0[j]);
+          env.push(e / Math.max(1, endW - i));
+        }
+
+        let syllableOnsets = 0;
+        for (let i = 1; i < env.length - 1; i++) {
+          if (env[i] > env[i - 1] * 1.28 && env[i] > env[i + 1] && env[i] > rms * 0.65) {
+            syllableOnsets++;
+          }
+        }
+        const activeDur = Math.max(1, (endIdx - startIdx) / sr);
+        const onsetRate = syllableOnsets / activeDur;
+        let bpm = Math.round(78 + Math.min(40, onsetRate * 11));
+        if (bpm < 78) bpm = 84;
+        if (bpm > 118) bpm = 112;
+
+        const keys = Object.keys(scaleChords);
+        const chosenKey = state.scale === 'auto'
+          ? keys[Math.floor((crestDb * 7 + bpm) % keys.length)]
+          : state.scale;
+
+        const trimmedSec = ((endIdx - startIdx) / sr).toFixed(2);
+        const originalSec = (len / sr).toFixed(2);
+
+        return {
+          startIdx,
+          endIdx,
+          bpm,
+          crestDb,
+          peak,
+          rms,
+          chosenKey,
+          originalSec,
+          trimmedSec
+        };
+      }
+
+      function buildVocalSidechainEnvelope(vocalBuf, totalOutSamples, sr) {
+        const env = new Float32Array(totalOutSamples);
+        const src = vocalBuf.getChannelData(0);
+        const win = Math.max(1, Math.floor(sr * 0.04));
+        let smooth = 1.0;
+
+        for (let i = 0; i < totalOutSamples; i += win) {
+          let blockPeak = 0;
+          const limit = Math.min(src.length, i + win);
+          for (let j = i; j < limit; j++) {
+            const a = Math.abs(src[j]);
+            if (a > blockPeak) blockPeak = a;
+          }
+          const target = blockPeak > 0.08 ? 0.50 : 1.0;
+          smooth += (target - smooth) * 0.35;
+          const endFill = Math.min(totalOutSamples, i + win);
+          for (let k = i; k < endFill; k++) {
+            env[k] = smooth;
+          }
+        }
+        return env;
+      }
+
+      function renderRuhaniPadBuffer(ctx, totalSamples, sr, chordNotes, sidechainEnv) {
+        const buf = ctx.createBuffer(2, totalSamples, sr);
+        const L = buf.getChannelData(0);
+        const R = buf.getChannelData(1);
+        const fadeInSamples = Math.floor(sr * 1.3);
+        const fadeOutSamples = Math.floor(sr * 2.1);
+
+        for (let i = 0; i < totalSamples; i++) {
+          const t = i / sr;
+          let env = 1.0;
+          if (i < fadeInSamples) env = i / fadeInSamples;
+          if (i > totalSamples - fadeOutSamples) {
+            env *= Math.max(0, (totalSamples - i) / fadeOutSamples);
+          }
+
+          const breath = 0.84 + 0.16 * Math.sin(2 * Math.PI * 0.18 * t);
+          let sampleL = 0;
+          let sampleR = 0;
+
+          for (let n = 0; n < chordNotes.length; n++) {
+            const f = chordNotes[n];
+            const detune = 1 + (n % 2 === 0 ? 0.0022 : -0.0022);
+            const weight = n === 0 ? 0.36 : (n === 1 ? 0.28 : 0.16);
+
+            const oscA = Math.sin(2 * Math.PI * f * t);
+            const oscB = Math.sin(2 * Math.PI * (f * detune) * t + n * 0.7);
+            const harm = 0.14 * Math.sin(2 * Math.PI * (f * 2) * t);
+
+            sampleL += (oscA + harm) * weight;
+            sampleR += (oscB + harm) * weight;
+          }
+
+          const sc = sidechainEnv[i] || 1.0;
+          L[i] = Math.tanh(sampleL * 1.1) * env * breath * sc;
+          R[i] = Math.tanh(sampleR * 1.1) * env * breath * sc;
+        }
+        return buf;
+      }
+
+      function renderDafZikrBuffer(ctx, totalSamples, sr, bpm, sidechainEnv) {
+        const buf = ctx.createBuffer(2, totalSamples, sr);
+        const L = buf.getChannelData(0);
+        const R = buf.getChannelData(1);
+
+        const beatSec = 60 / Math.max(60, bpm);
+        const stepSec = beatSec / 2;
+        const stepSamples = Math.max(1, Math.floor(sr * stepSec));
+        const fadeOutStart = totalSamples - Math.floor(sr * 1.9);
+
+        let step = 0;
+        for (let pos = Math.floor(sr * 0.35); pos < fadeOutStart; pos += stepSamples) {
+          const pat = step % 8;
+          step++;
+
+          const isDum = pat === 0 || pat === 4;
+          const isTak = pat === 2 || pat === 6;
+          const isLight = pat === 3 || pat === 7;
+          if (!isDum && !isTak && !isLight) continue;
+
+          const hitLen = Math.floor(sr * (isDum ? 0.34 : 0.16));
+          for (let j = 0; j < hitLen && pos + j < totalSamples; j++) {
+            const t = j / sr;
+            const sc = sidechainEnv[pos + j] || 1.0;
+            let hitL = 0;
+            let hitR = 0;
+
+            if (isDum) {
+              const pitch = 64 + 52 * Math.exp(-t * 26);
+              const env = Math.exp(-t * 11.5) * (1 - Math.exp(-t * 450));
+              const body = Math.sin(2 * Math.PI * pitch * t) * 0.85;
+              const skin = (Math.random() * 2 - 1) * Math.exp(-t * 55) * 0.18;
+              const amp = pat === 0 ? 0.72 : 0.48;
+              hitL = (body + skin) * env * amp;
+              hitR = (body + skin * 0.9) * env * amp;
+            } else if (isTak) {
+              const rimPitch = 295 + 90 * Math.exp(-t * 45);
+              const env = Math.exp(-t * 24) * (1 - Math.exp(-t * 600));
+              const rim = Math.sin(2 * Math.PI * rimPitch * t) * 0.42;
+              const zikrBreath = (Math.random() * 2 - 1) * Math.exp(-t * 16) * 0.24;
+              hitL = (rim * 0.9 + zikrBreath * 1.1) * env * 0.52;
+              hitR = (rim * 1.1 + zikrBreath * 0.9) * env * 0.52;
+            } else if (isLight) {
+              const env = Math.exp(-t * 36) * (1 - Math.exp(-t * 700));
+              const tap = Math.sin(2 * Math.PI * 360 * t) * 0.22;
+              hitL = tap * env * 0.32;
+              hitR = tap * env * 0.36;
+            }
+
+            L[pos + j] += hitL * sc;
+            R[pos + j] += hitR * sc;
+          }
+        }
+        return buf;
+      }
+
+      const razaAiBtn = document.getElementById('razaAiBtn');
+      const razaReport = document.getElementById('razaReport');
+
+      razaAiBtn.addEventListener('click', async () => {
+        const baseSource = rawAudioBuffer || currentAudioBuffer;
+        if (!baseSource) {
+          setStatus('Pehle Naat/Kalam record karein ya audio file upload karein!', true);
+          appendAssistantMessage(
+            'Raza AI',
+            'Abhi koi audio clip load nahi hai. Pehle **Start recording** se awaaz record karein ya **Upload Naat / Kalam recording** se file chunein.'
+          );
+          return;
+        }
+
+        stopMasterPlayback();
+        razaAiBtn.disabled = true;
+        razaAiBtn.textContent = '✨ Raza AI Mixing Studio Audio...';
+        setStatus('Raza AI: Analyzing vocals, trimming silence & mixing Ruhani Pad + Daf...');
+
+        try {
+          pushUndo();
+          const sr = baseSource.sampleRate;
+          const analysis = analyzeVocalBuffer(baseSource);
+          state.lastAnalysis = analysis;
+
+          const trimmedLen = Math.max(Math.floor(sr * 0.5), analysis.endIdx - analysis.startIdx + 1);
+          const normGain = analysis.peak > 0.001 ? Math.min(3.5, 0.86 / analysis.peak) : 1.0;
+
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const tempCtx = new AudioCtx();
+          const trimmedVocal = tempCtx.createBuffer(baseSource.numberOfChannels, trimmedLen, sr);
+          for (let ch = 0; ch < baseSource.numberOfChannels; ch++) {
+            const srcData = baseSource.getChannelData(ch);
+            const dstData = trimmedVocal.getChannelData(ch);
+            const fadeSamples = Math.floor(sr * 0.02);
+            for (let i = 0; i < trimmedLen; i++) {
+              let s = (srcData[analysis.startIdx + i] || 0) * normGain;
+              if (i < fadeSamples) s *= i / fadeSamples;
+              if (i > trimmedLen - fadeSamples) s *= (trimmedLen - i) / fadeSamples;
+              dstData[i] = s;
+            }
+          }
+          await tempCtx.close().catch(() => {});
+
+          const tailSamples = Math.floor(sr * 2.5);
+          const totalOutSamples = trimmedLen + tailSamples;
+          const offlineCtx = new OfflineAudioContext(2, totalOutSamples, sr);
+
+          const vocalSource = offlineCtx.createBufferSource();
+          vocalSource.buffer = trimmedVocal;
+
+          const delayMs = Math.round(Math.max(210, Math.min(340, (60000 / analysis.bpm) * 0.5)));
+          const echoIntensity = state.bgEchoLevel;
+
+          state.mode = 'pingpong';
+          document.getElementById('modeSelect').value = 'pingpong';
+          state.params.delay = delayMs;
+          state.params.reverb = Math.round(echoIntensity * 100);
+          state.params.mix = Math.round(32 + echoIntensity * 24);
+          state.params.effectLevel = Math.round(55 + echoIntensity * 35);
+          ['delay', 'reverb', 'mix', 'effectLevel'].forEach(updateKnobUI);
+
+          const masterBus = offlineCtx.createGain();
+          masterBus.gain.value = 0.92;
+
+          createEffectChain(offlineCtx, vocalSource, masterBus, {
+            echoOn: true,
+            noiseFilter: true,
+            mode: 'pingpong',
+            delayMs,
+            feedback: 0.28,
+            repeats: 5,
+            effectLevel: 0.55 + echoIntensity * 0.35,
+            mix: 0.32 + echoIntensity * 0.24,
+            width: 0.92,
+            reverb: echoIntensity * 0.95,
+            volume: 1.0,
+            studioEq: true
+          });
+
+          const sidechainEnv = buildVocalSidechainEnvelope(trimmedVocal, totalOutSamples, sr);
+          const chordInfo = scaleChords[analysis.chosenKey] || scaleChords.Dm;
+
+          if (state.bgPadLevel > 0.01) {
+            const padBuf = renderRuhaniPadBuffer(offlineCtx, totalOutSamples, sr, chordInfo.notes, sidechainEnv);
+            const padSrc = offlineCtx.createBufferSource();
+            padSrc.buffer = padBuf;
+
+            const padFilter = offlineCtx.createBiquadFilter();
+            padFilter.type = 'lowpass';
+            padFilter.frequency.value = 1150;
+
+            const padGain = offlineCtx.createGain();
+            padGain.gain.value = state.bgPadLevel * 0.42;
+
+            padSrc.connect(padFilter);
+            padFilter.connect(padGain);
+            padGain.connect(masterBus);
+            padSrc.start(0);
+          }
+
+          if (state.bgBeatLevel > 0.01) {
+            const dafBuf = renderDafZikrBuffer(offlineCtx, totalOutSamples, sr, analysis.bpm, sidechainEnv);
+            const dafSrc = offlineCtx.createBufferSource();
+            dafSrc.buffer = dafBuf;
+
+            const dafGain = offlineCtx.createGain();
+            dafGain.gain.value = state.bgBeatLevel * 0.58;
+
+            dafSrc.connect(dafGain);
+            dafGain.connect(masterBus);
+            dafSrc.start(0);
+          }
+
+          const limiter = offlineCtx.createDynamicsCompressor();
+          limiter.threshold.value = -2.5;
+          limiter.knee.value = 4;
+          limiter.ratio.value = 16;
+          limiter.attack.value = 0.002;
+          limiter.release.value = 0.12;
+
+          masterBus.connect(limiter);
+          limiter.connect(offlineCtx.destination);
+
+          vocalSource.start(0);
+          const renderedMaster = await offlineCtx.startRendering();
+
+          const masterName = clipTitle.replace(/\.wav$/i, '') + '_RazaAI_Master.wav';
+          loadBufferIntoEditor(renderedMaster, masterName, false);
+
+          const padPct = Math.round(state.bgPadLevel * 100);
+          const dafPct = Math.round(state.bgBeatLevel * 100);
+          const revPct = Math.round(state.bgEchoLevel * 100);
+
+          razaReport.innerHTML =
+            `<strong>✨ Raza AI Studio Report (${chordInfo.name} • ~${analysis.bpm} BPM):</strong>` +
+            `• <b>Trim &amp; Vocal EQ:</b> ${analysis.originalSec}s → ${analysis.trimmedSec}s silence trim, anti-hiss &amp; vocal presence EQ.<br>` +
+            `• <b>Echo &amp; Hall:</b> Ping-Pong delay (${delayMs} ms) + ${revPct}% hall reverb tail.<br>` +
+            `• <b>Background Mix:</b> ${chordInfo.name} Ruhani Pad (${padPct}%) + Daf/Zikr (${dafPct}%) mixed into WAV.`;
+          razaReport.classList.add('visible');
+
+          appendAssistantMessage(
+            'Raza AI',
+            `Master ready ho gaya (${chordInfo.name}, ~${analysis.bpm} BPM). Maine silence trim kiya, vocal clarity &amp; ${delayMs}ms ping-pong echo + ${revPct}% reverb lagaya, aur Ruhani Pad (${padPct}%) + Daf/Zikr (${dafPct}%) ko sidechain ducking ke saath mix kiya hai. **Play Master** dabayein ya **Download WAV** karein.`
+          );
+
+          setStatus('Raza AI Studio Master ready! Play Master sunein ya WAV download karein.');
+        } catch (err) {
+          setStatus(`Raza AI error: ${err && err.message ? err.message : 'Render failed'}`, true);
+        } finally {
+          razaAiBtn.disabled = false;
+          razaAiBtn.textContent = '✨ Raza AI: Auto-Edit & Studio Naat Banao';
+        }
+      });
+
+      // =========================================================================
+      // 7. GEMINI-STYLE INTERACTIVE STUDIO ASSISTANT (LOCAL + OPTIONAL GEMINI API)
+      // =========================================================================
+      const aiMessages = document.getElementById('aiMessages');
+      const aiPromptInput = document.getElementById('aiPromptInput');
+      const aiAskBtn = document.getElementById('aiAskBtn');
+      const aiModeBadge = document.getElementById('aiModeBadge');
+
+      // Session-safe API key helpers (never hardcoded, never crashes without network/key)
+      function loadSavedGeminiKey() {
+        try {
+          const k = sessionStorage.getItem('raza_studio_gemini_key') || '';
+          if (k) {
+            state.geminiApiKey = k.trim();
+            aiModeBadge.textContent = 'GEMINI + DSP';
+            aiModeBadge.classList.add('gemini-live');
+          }
+        } catch (_) {}
+      }
+      loadSavedGeminiKey();
+
+      function appendUserMessage(text) {
+        const div = document.createElement('div');
+        div.className = 'ai-msg user';
+        div.textContent = text;
+        aiMessages.appendChild(div);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      function appendAssistantMessage(title, htmlOrText) {
+        const div = document.createElement('div');
+        div.className = 'ai-msg assistant';
+        const heading = document.createElement('span');
+        heading.className = 'msg-title';
+        heading.textContent = title;
+        const body = document.createElement('div');
+        body.innerHTML = htmlOrText;
+        div.append(heading, body);
+        aiMessages.appendChild(div);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      function buildStudioContextSummary() {
+        const a = state.lastAnalysis;
+        const audioInfo = currentAudioBuffer
+          ? `Loaded clip "${clipTitle}" (${currentAudioBuffer.duration.toFixed(2)}s), analyzed BPM ~${a ? a.bpm : 92}, scale ${a ? a.chosenKey : 'Auto'}.`
+          : 'No audio clip loaded yet.';
+        return `${audioInfo} Current controls: preset/mode=${state.mode}, delay=${state.params.delay}ms, feedback=${state.params.feedback}%, repeats=${state.params.repeats}, reverb=${state.params.reverb}%, Ruhani Pad=${Math.round(state.bgPadLevel * 100)}%, Daf/Zikr=${Math.round(state.bgBeatLevel * 100)}%, Studio Echo slider=${Math.round(state.bgEchoLevel * 100)}%.`;
+      }
+
+      function runLocalStudioAssistant(rawPrompt) {
+        const q = rawPrompt.toLowerCase();
+        const actionsTaken = [];
+
+        // Detect actionable studio commands and apply real UI/DSP state changes
+        if (q.includes('naat') || q.includes('durood') || q.includes('kalam') || q.includes('mehfil')) {
+          if (q.includes('set') || q.includes('karo') || q.includes('banao') || q.includes('adjust') || q.includes('echo')) {
+            applyPresetById('idn_studio');
+            setPadPercent(38);
+            setBeatPercent(26);
+            setEchoPercent(68);
+            actionsTaken.push('IDN Studio Durood preset + Ping-Pong delay (268ms) + 68% Reverb apply kiya');
+            actionsTaken.push('Ruhani Pad 38% aur Daf/Zikr 26% set kiya');
+          }
+        }
+
+        if (q.includes('dd-2') || q.includes('dd2')) {
+          applyPresetById('dd2');
+          actionsTaken.push('DD-2 Style (200ms warm analog delay) set kiya');
+        } else if (q.includes('dd-3t') || q.includes('dd3t') || q.includes('tap')) {
+          applyPresetById('dd3t');
+          actionsTaken.push('DD-3T Style (450ms tap delay) set kiya');
+        } else if (q.includes('dd-3') || q.includes('dd3')) {
+          applyPresetById('dd3');
+          actionsTaken.push('DD-3 Style (360ms classic delay) set kiya');
+        } else if (q.includes('dd-4') || q.includes('dd4')) {
+          applyPresetById('dd4');
+          actionsTaken.push('DD-4 Style (750ms long delay) set kiya');
+        } else if (q.includes('dd-5') || q.includes('dd5') || q.includes('reverse')) {
+          applyPresetById('dd5');
+          actionsTaken.push('DD-5 Style (Reverse echo) set kiya');
+        } else if (q.includes('dd-6') || q.includes('dd6') || q.includes('ping') || q.includes('stereo')) {
+          applyPresetById('dd6');
+          actionsTaken.push('DD-6 Style (Stereo wide ping-pong) set kiya');
+        } else if (q.includes('dd-7') || q.includes('dd7') || q.includes('modulate')) {
+          applyPresetById('dd7');
+          actionsTaken.push('DD-7 Style (Modulate delay) set kiya');
+        } else if (q.includes('dd-8') || q.includes('dd8') || q.includes('multitap') || q.includes('multi-tap')) {
+          applyPresetById('dd8');
+          actionsTaken.push('DD-8 Style (Multi-tap hall) set kiya');
+        }
+
+        if (q.includes('more pad') || q.includes('pad zyada') || q.includes('pad badha')) {
+          setPadPercent(Math.min(85, Math.round(state.bgPadLevel * 100) + 15));
+          actionsTaken.push(`Ruhani Pad badhakar ${Math.round(state.bgPadLevel * 100)}% kiya`);
+        } else if (q.includes('pad kam') || q.includes('less pad')) {
+          setPadPercent(Math.max(0, Math.round(state.bgPadLevel * 100) - 15));
+          actionsTaken.push(`Ruhani Pad kam karke ${Math.round(state.bgPadLevel * 100)}% kiya`);
+        }
+
+        if (q.includes('more daf') || q.includes('daf zyada') || q.includes('zikr zyada') || q.includes('beat zyada')) {
+          setBeatPercent(Math.min(80, Math.round(state.bgBeatLevel * 100) + 15));
+          actionsTaken.push(`Daf / Zikr badhakar ${Math.round(state.bgBeatLevel * 100)}% kiya`);
+        } else if (q.includes('soft daf') || q.includes('daf kam') || q.includes('bina daf') || q.includes('no beat') || q.includes('only voice')) {
+          const nextBeat = (q.includes('bina') || q.includes('no beat') || q.includes('only voice')) ? 0 : Math.max(10, Math.round(state.bgBeatLevel * 100) - 12);
+          setBeatPercent(nextBeat);
+          actionsTaken.push(`Daf / Zikr ${nextBeat}% par set kiya`);
+        }
+
+        // Answer specific studio/DSP questions clearly
+        let reply = '';
+        if (q.includes('pad') && (q.includes('daf') || q.includes('zikr') || q.includes('kaisa'))) {
+          reply =
+            'Naat ya Durood ke saath **Ruhani Pad** ko aam taur par **25%–42%** aur **Daf / Zikr** ko **15%–32%** rakhna sabse behtar rehta hai. Raza AI vocal ke dauran background ko automatically duck (soft) karta hai taaki awaaz dabti nahi hai.';
+        } else if (q.includes('trim') || q.includes('clarity') || q.includes('badla') || q.includes('silence')) {
+          const a = state.lastAnalysis;
+          reply = a
+            ? `Aapki clip (${a.originalSec}s → ${a.trimmedSec}s) mein shuru/aakhir ka khali hissa trim karke ~${a.bpm} BPM aur ${a.chosenKey} scale pehchana gaya. Vocal clarity ke liye 95Hz–6.8kHz anti-hiss filter, 220Hz warmth, 3.2kHz presence EQ, aur brickwall limiter lagaya gaya hai.`
+            : 'Raza AI Auto-Edit shuru aur aakhir ki extra khamoshi (silence) kaatta hai, volume normalize karta hai, 95Hz–6.8kHz anti-hiss filter aur vocal EQ lagata hai, aur phir echo + reverb + pad + daf/zikr render karta hai.';
+        } else if (q.includes('dd-3') && q.includes('dd-7')) {
+          reply =
+            '**DD-3 Style** classic crisp digital echo (~360ms) deta hai jabki **DD-7 Style** mein halka pitch/delay modulation (~420ms) hota hai jo awaaz ko zyada spacious aur warm banata hai.';
+        } else if (actionsTaken.length > 0) {
+          reply = `${actionsTaken.join('. ')}. Ab **Raza AI: Auto-Edit & Studio Naat Banao** dabayein taaki naya WAV master render ho jaye.`;
+        } else {
+          reply = `Studio status: ${buildStudioContextSummary()} Aap mujhse keh sakte hain *"Naat ke mutabik echo aur reverb set karo"*, *"Ruhani pad aur daf/zikr kaisa rakhoon?"*, ya *"DD-7 set karo"*.`;
+        }
+
+        return reply;
+      }
+
+      async function askGeminiWithRetry(promptText) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+        const sysPrompt =
+          'You are Raza AI, a helpful audio engineering and Naat/Kalam studio assistant inside Online Echo Studio. Reply concisely in clear Roman Urdu / Hindi / English matching the user language, giving practical studio advice for echo, reverb, vocal clarity, Ruhani Pad, and Daf/Zikr.';
+        const payload = {
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: [{
+            role: 'user',
+            parts: [{ text: `Studio Context: ${buildStudioContextSummary()}\n\nUser: ${promptText}` }]
+          }]
+        };
+
+        const delays = [600, 1400];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+              if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            const text = data && data.candidates && data.candidates[0] &&
+              data.candidates[0].content && data.candidates[0].content.parts &&
+              data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (!text) throw new Error('Empty response');
+            return text.trim();
+          } catch (err) {
+            if (attempt === delays.length) {
+              return runLocalStudioAssistant(promptText) + `<br><span style="color:#94a3b8;font-size:0.7rem;">(Offline studio fallback used: ${err.message})</span>`;
+            }
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+        return runLocalStudioAssistant(promptText);
+      }
+
+      async function handleAssistantQuery(customText = null) {
+        const text = (customText !== null ? customText : aiPromptInput.value).trim();
+        if (!text) return;
+        if (customText === null) aiPromptInput.value = '';
+
+        appendUserMessage(text);
+        aiAskBtn.disabled = true;
+
+        try {
+          // Always apply local studio commands immediately so controls update reliably
+          const localReply = runLocalStudioAssistant(text);
+          if (state.geminiApiKey) {
+            const geminiReply = await askGeminiWithRetry(text);
+            appendAssistantMessage('Raza AI (Gemini)', geminiReply);
+          } else {
+            appendAssistantMessage('Raza AI', localReply);
+          }
+        } catch (_) {
+          appendAssistantMessage('Raza AI', runLocalStudioAssistant(text));
+        } finally {
+          aiAskBtn.disabled = false;
+        }
+      }
+
+      aiAskBtn.addEventListener('click', () => handleAssistantQuery());
+      aiPromptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAssistantQuery();
+        }
+      });
+
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-prompt') || '';
+          handleAssistantQuery(p);
+        });
+      });
+
+      document.getElementById('clearChatBtn').addEventListener('click', () => {
+        aiMessages.innerHTML =
+          '<div class="ai-msg assistant"><span class="msg-title">Raza AI</span>Chat cleared. Koi bhi studio sawaal ya command poochein.</div>';
+      });
+
+      // Key Modal Handlers
+      const keyModalBackdrop = document.getElementById('keyModalBackdrop');
+      const geminiKeyInput = document.getElementById('geminiKeyInput');
+      const persistKeyCheck = document.getElementById('persistKeyCheck');
+
+      document.getElementById('openKeyModalBtn').addEventListener('click', () => {
+        geminiKeyInput.value = state.geminiApiKey;
+        keyModalBackdrop.classList.add('open');
+        keyModalBackdrop.setAttribute('aria-hidden', 'false');
+      });
+
+      document.getElementById('cancelKeyBtn').addEventListener('click', () => {
+        keyModalBackdrop.classList.remove('open');
+        keyModalBackdrop.setAttribute('aria-hidden', 'true');
+      });
+
+      document.getElementById('saveKeyBtn').addEventListener('click', () => {
+        const trimmed = (geminiKeyInput.value || '').trim();
+        state.geminiApiKey = trimmed;
+        try {
+          if (trimmed && persistKeyCheck.checked) {
+            sessionStorage.setItem('raza_studio_gemini_key', trimmed);
+          } else {
+            sessionStorage.removeItem('raza_studio_gemini_key');
+          }
+        } catch (_) {}
+
+        if (trimmed) {
+          aiModeBadge.textContent = 'GEMINI + DSP';
+          aiModeBadge.classList.add('gemini-live');
+          setStatus('Gemini API key set for Raza AI assistant (with offline fallback).');
+        } else {
+          aiModeBadge.textContent = 'LOCAL AI';
+          aiModeBadge.classList.remove('gemini-live');
+          setStatus('Using offline Local Raza AI assistant.');
+        }
+        keyModalBackdrop.classList.remove('open');
+        keyModalBackdrop.setAttribute('aria-hidden', 'true');
+      });
+
+      document.getElementById('clearKeyBtn').addEventListener('click', () => {
+        state.geminiApiKey = '';
+        geminiKeyInput.value = '';
+        try { sessionStorage.removeItem('raza_studio_gemini_key'); } catch (_) {}
+        aiModeBadge.textContent = 'LOCAL AI';
+        aiModeBadge.classList.remove('gemini-live');
+        keyModalBackdrop.classList.remove('open');
+        keyModalBackdrop.setAttribute('aria-hidden', 'true');
+        setStatus('Switched to Offline Local Raza AI.');
+      });
+
+      // =========================================================================
+      // 8. INTERACTIVE WAVEFORM EDITOR, EDITING & 16-BIT STEREO WAV EXPORT
+      // =========================================================================
+      const waveContainer = document.getElementById('waveContainer');
+      const waveCanvas = document.getElementById('waveCanvas');
+      const waveCtx = waveCanvas.getContext('2d');
+      let playCursorRatio = -1;
+
+      function updateTrimLabels() {
+        if (!currentAudioBuffer) return;
+        const dur = currentAudioBuffer.duration;
+        document.getElementById('clipDuration').textContent = `${dur.toFixed(2)}s`;
+        document.getElementById('selStartText').textContent = `${(selStartRatio * dur).toFixed(2)}s`;
+        document.getElementById('selEndText').textContent = `${(selEndRatio * dur).toFixed(2)}s`;
+      }
+
+      function drawWaveform() {
+        if (!currentAudioBuffer) return;
+        try {
+          const rect = waveContainer.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          const w = Math.max(200, Math.floor(rect.width * dpr));
+          const h = Math.max(80, Math.floor(rect.height * dpr));
+          if (waveCanvas.width !== w || waveCanvas.height !== h) {
+            waveCanvas.width = w;
+            waveCanvas.height = h;
+          }
+
+          waveCtx.clearRect(0, 0, w, h);
+
+          const startX = selStartRatio * w;
+          const endX = selEndRatio * w;
+          waveCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+          waveCtx.fillRect(startX, 0, Math.max(1, endX - startX), h);
+
+          waveCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+          waveCtx.lineWidth = 1 * dpr;
+          waveCtx.beginPath();
+          waveCtx.moveTo(0, h / 2);
+          waveCtx.lineTo(w, h / 2);
+          waveCtx.stroke();
+
+          const data = currentAudioBuffer.getChannelData(0);
+          const step = Math.max(1, Math.floor(data.length / w));
+          const midY = h / 2;
+
+          for (let x = 0; x < w; x++) {
+            let min = 1.0;
+            let max = -1.0;
+            const offset = x * step;
+            for (let j = 0; j < step && offset + j < data.length; j++) {
+              const v = data[offset + j];
+              if (v < min) min = v;
+              if (v > max) max = v;
+            }
+            const inSelection = x >= startX && x <= endX;
+            waveCtx.fillStyle = inSelection ? '#38bdf8' : '#475569';
+            const yTop = midY + min * midY * 0.92;
+            const barH = Math.max(2 * dpr, (max - min) * midY * 0.92);
+            waveCtx.fillRect(x, yTop, 1.5 * dpr, barH);
+          }
+
+          waveCtx.fillStyle = '#10b981';
+          waveCtx.fillRect(startX - 1.5 * dpr, 0, 3 * dpr, h);
+          waveCtx.beginPath();
+          waveCtx.arc(startX, 11 * dpr, 6 * dpr, 0, Math.PI * 2);
+          waveCtx.fill();
+
+          waveCtx.fillStyle = '#f97316';
+          waveCtx.fillRect(endX - 1.5 * dpr, 0, 3 * dpr, h);
+          waveCtx.beginPath();
+          waveCtx.arc(endX, h - 11 * dpr, 6 * dpr, 0, Math.PI * 2);
+          waveCtx.fill();
+
+          if (playCursorRatio >= 0 && playCursorRatio <= 1) {
+            const cx = playCursorRatio * w;
+            waveCtx.fillStyle = '#facc15';
+            waveCtx.fillRect(cx - 1 * dpr, 0, 2 * dpr, h);
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener('resize', drawWaveform);
+
+      let activeHandle = null;
+      waveContainer.addEventListener('pointerdown', (e) => {
+        if (!currentAudioBuffer) return;
+        e.preventDefault();
+        const rect = waveContainer.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        activeHandle = Math.abs(ratio - selStartRatio) <= Math.abs(ratio - selEndRatio) ? 'start' : 'end';
+        waveContainer.setPointerCapture(e.pointerId);
+        updateHandleFromRatio(ratio);
+      });
+
+      waveContainer.addEventListener('pointermove', (e) => {
+        if (!activeHandle || !currentAudioBuffer) return;
+        e.preventDefault();
+        const rect = waveContainer.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        updateHandleFromRatio(ratio);
+      });
+
+      const releaseWaveHandle = (e) => {
+        if (!activeHandle) return;
+        activeHandle = null;
+        if (waveContainer.hasPointerCapture(e.pointerId)) {
+          waveContainer.releasePointerCapture(e.pointerId);
+        }
+      };
+      waveContainer.addEventListener('pointerup', releaseWaveHandle);
+      waveContainer.addEventListener('pointercancel', releaseWaveHandle);
+
+      function updateHandleFromRatio(ratio) {
+        if (activeHandle === 'start') {
+          selStartRatio = Math.min(ratio, selEndRatio - 0.01);
+        } else {
+          selEndRatio = Math.max(ratio, selStartRatio + 0.01);
+        }
+        updateTrimLabels();
+        drawWaveform();
+      }
+
+      document.getElementById('trimBtn').addEventListener('click', () => {
+        if (!currentAudioBuffer) return;
+        const len = currentAudioBuffer.length;
+        const s = Math.floor(selStartRatio * len);
+        const e = Math.floor(selEndRatio * len);
+        if (e - s < 100) return;
+
+        pushUndo();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const next = ctx.createBuffer(currentAudioBuffer.numberOfChannels, e - s, currentAudioBuffer.sampleRate);
+        for (let ch = 0; ch < currentAudioBuffer.numberOfChannels; ch++) {
+          next.getChannelData(ch).set(currentAudioBuffer.getChannelData(ch).subarray(s, e));
+        }
+        ctx.close().catch(() => {});
+        loadBufferIntoEditor(next, clipTitle, false);
+        setStatus('Trimmed to selected region.');
+      });
+
+      document.getElementById('cutBtn').addEventListener('click', () => {
+        if (!currentAudioBuffer) return;
+        const len = currentAudioBuffer.length;
+        const s = Math.floor(selStartRatio * len);
+        const e = Math.floor(selEndRatio * len);
+        const remain = len - (e - s);
+        if (remain < 100) return;
+
+        pushUndo();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const next = ctx.createBuffer(currentAudioBuffer.numberOfChannels, remain, currentAudioBuffer.sampleRate);
+        for (let ch = 0; ch < currentAudioBuffer.numberOfChannels; ch++) {
+          const oldData = currentAudioBuffer.getChannelData(ch);
+          const newData = next.getChannelData(ch);
+          newData.set(oldData.subarray(0, s), 0);
+          newData.set(oldData.subarray(e), s);
+        }
+        ctx.close().catch(() => {});
+        loadBufferIntoEditor(next, clipTitle, false);
+        setStatus('Cut selected section.');
+      });
+
+      document.getElementById('normBtn').addEventListener('click', () => {
+        if (!currentAudioBuffer) return;
+        pushUndo();
+        let peak = 0;
+        for (let ch = 0; ch < currentAudioBuffer.numberOfChannels; ch++) {
+          const d = currentAudioBuffer.getChannelData(ch);
+          for (let i = 0; i < d.length; i++) {
+            const a = Math.abs(d[i]);
+            if (a > peak) peak = a;
+          }
+        }
+        if (peak > 0.0001) {
+          const gain = 0.94 / peak;
+          for (let ch = 0; ch < currentAudioBuffer.numberOfChannels; ch++) {
+            const d = currentAudioBuffer.getChannelData(ch);
+            for (let i = 0; i < d.length; i++) d[i] *= gain;
+          }
+        }
+        drawWaveform();
+        setStatus('Normalized volume.');
+      });
+
+      document.getElementById('fadeInBtn').addEventListener('click', () => {
+        if (!currentAudioBuffer) return;
+        pushUndo();
+        const fadeLen = Math.min(currentAudioBuffer.length, Math.floor(currentAudioBuffer.sampleRate * 1.2));
+        for (let ch = 0; ch < currentAudioBuffer.numberOfChannels; ch++) {
+          const d = currentAudioBuffer.getChannelData(ch);
+          for (let i = 0; i < fadeLen; i++) d[i] *= i / fadeLen;
+        }
+        drawWaveform();
+        setStatus('Applied Fade In.');
+      });
+
+      document.getElementById('fadeOutBtn').addEventListener('click', () => {
+        if (!currentAudioBuffer) return;
+        pushUndo();
+        const len = currentAudioBuffer.length;
+        const fadeLen = Math.min(len, Math.floor(currentAudioBuffer.sampleRate * 1.5));
+        for (let ch = 0; ch < currentAudioBuffer.numberOfChannels; ch++) {
+          const d = currentAudioBuffer.getChannelData(ch);
+          for (let i = 0; i < fadeLen; i++) {
+            d[len - fadeLen + i] *= 1 - i / fadeLen;
+          }
+        }
+        drawWaveform();
+        setStatus('Applied Fade Out.');
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        if (!undoStack.length) return;
+        const prev = undoStack.pop();
+        if (!undoStack.length) document.getElementById('undoBtn').disabled = true;
+        loadBufferIntoEditor(prev, clipTitle, false);
+        setStatus('Undid last edit.');
+      });
+
+      const playEditedBtn = document.getElementById('playEditedBtn');
+      let playCtx = null;
+      let playSource = null;
+      let playRaf = null;
+
+      function stopMasterPlayback() {
+        if (playRaf) {
+          cancelAnimationFrame(playRaf);
+          playRaf = null;
+        }
+        if (playSource) {
+          try { playSource.stop(); } catch (_) {}
+          playSource = null;
+        }
+        if (playCtx) {
+          playCtx.close().catch(() => {});
+          playCtx = null;
+        }
+        playCursorRatio = -1;
+        playEditedBtn.textContent = '▶ Play Master';
+        drawWaveform();
+      }
+
+      playEditedBtn.addEventListener('click', async () => {
+        if (playSource) {
+          stopMasterPlayback();
+          return;
+        }
+        if (!currentAudioBuffer) {
+          setStatus('Play karne ke liye pehle recording ya audio upload karein.', true);
+          return;
+        }
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          playCtx = new AudioCtx();
+          if (playCtx.state === 'suspended') {
+            await playCtx.resume();
+          }
+
+          playSource = playCtx.createBufferSource();
+          playSource.buffer = currentAudioBuffer;
+          playSource.connect(playCtx.destination);
+
+          const startOffset = selStartRatio * currentAudioBuffer.duration;
+          const playDuration = Math.max(0.05, (selEndRatio - selStartRatio) * currentAudioBuffer.duration);
+          const startedAt = playCtx.currentTime;
+
+          playSource.onended = () => {
+            stopMasterPlayback();
+          };
+
+          playSource.start(0, startOffset, playDuration);
+          playEditedBtn.textContent = '⏹ Stop';
+
+          const tickCursor = () => {
+            if (!playCtx || !playSource || !currentAudioBuffer) return;
+            const elapsed = playCtx.currentTime - startedAt;
+            playCursorRatio = Math.min(1, (startOffset + elapsed) / currentAudioBuffer.duration);
+            drawWaveform();
+            playRaf = requestAnimationFrame(tickCursor);
+          };
+          tickCursor();
+        } catch (err) {
+          stopMasterPlayback();
+          setStatus(`Playback error: ${err && err.message ? err.message : 'Unable to play'}`, true);
+        }
+      });
+
+      function encodeBufferToWavBlob(audioBuffer) {
+        const numChannels = 2;
+        const sampleRate = audioBuffer.sampleRate;
+        const numSamples = audioBuffer.length;
+        const bytesPerSample = 2;
+        const blockAlign = numChannels * bytesPerSample;
+        const dataSize = numSamples * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const left = audioBuffer.getChannelData(0);
+        const right = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : left;
+
+        let offset = 44;
+        for (let i = 0; i < numSamples; i++) {
+          const l = Math.max(-1, Math.min(1, left[i]));
+          const r = Math.max(-1, Math.min(1, right[i]));
+          view.setInt16(offset, l < 0 ? l * 0x8000 : l * 0x7FFF, true);
+          view.setInt16(offset + 2, r < 0 ? r * 0x8000 : r * 0x7FFF, true);
+          offset += 4;
+        }
+
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      document.getElementById('downloadWavBtn').addEventListener('click', () => {
+        if (!currentAudioBuffer) {
+          setStatus('Download karne ke liye pehle audio taiyar karein.', true);
+          return;
+        }
+
+        const btn = document.getElementById('downloadWavBtn');
+        btn.disabled = true;
+        btn.textContent = 'Encoding WAV...';
+
+        try {
+          const wavBlob = encodeBufferToWavBlob(currentAudioBuffer);
+          const fileName = clipTitle.endsWith('.wav') ? clipTitle : `${clipTitle}.wav`;
+          const url = URL.createObjectURL(wavBlob);
+
+          const a = document.createElement('a');
+          a.style.display = 'none';
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+          setStatus(`Downloaded "${fileName}" with Raza AI studio mix!`);
+        } catch (err) {
+          setStatus(`Export error: ${err && err.message ? err.message : 'Download failed'}`, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '⬇ Download WAV';
+        }
+      });
+
+      refreshAudioDevices();
+    })();
+  </script>
+</body>
+</html>
+```
